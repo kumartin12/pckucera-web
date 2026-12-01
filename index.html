@@ -907,12 +907,61 @@
         }
 
         @media (max-width: 768px) {
+            nav {
+                gap: 0.75rem;
+            }
+
+            .logo {
+                font-size: clamp(1.2rem, 6vw, 1.8rem);
+                white-space: nowrap;
+                margin-right: auto;
+            }
+
             .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 0;
+                margin: 0;
+                padding: 0.5rem 1.5rem 1rem;
+                background: #1e2139;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links li + li {
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 0.9rem 0;
+                font-size: 1.1rem;
+            }
+
+            .nav-links a::after {
                 display: none;
             }
 
             .mobile-menu-btn {
                 display: block;
+                flex: none;
+                min-width: 44px;
+                min-height: 44px;
+                padding: 0;
+                touch-action: manipulation;
+            }
+
+            nav .cta-button {
+                padding: 0.6rem 1.1rem;
+                white-space: nowrap;
             }
 
             .about-content {
@@ -943,14 +992,14 @@
     <header>
         <nav>
             <div class="logo">PC KUČERA</div>
-            <ul class="nav-links">
+            <ul class="nav-links" id="menu">
                 <li><a href="#home">Domů</a></li>
                 <li><a href="#sluzby">Čemu se věnuji</a></li>
                 <li><a href="#projekty">Projekty</a></li>
                 <li><a href="#o-nas">O mně</a></li>
             </ul>
             <a href="#kontakt" class="cta-button">Kontakt</a>
-            <button class="mobile-menu-btn">☰</button>
+            <button class="mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
         </nav>
     </header>
 
@@ -1646,9 +1695,16 @@
         const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
         const navLinks = document.querySelector('.nav-links');
         
-        mobileMenuBtn.addEventListener('click', () => {
-            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
-        });
+        const setMenu = open => {
+            navLinks.classList.toggle('open', open);
+            mobileMenuBtn.setAttribute('aria-expanded', open);
+            mobileMenuBtn.textContent = open ? '✕' : '☰';
+        };
+        mobileMenuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+        // Zavřít po výběru položky, ťuknutí mimo menu nebo klávesou Esc
+        navLinks.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+        document.addEventListener('click', e => { if (!e.target.closest('header')) setMenu(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
     </script>
 </body>
 </html>
